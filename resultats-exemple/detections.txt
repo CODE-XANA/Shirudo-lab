@@ -1,0 +1,17 @@
+    ┌─heure───────────┬─technique────────────────────────┬─processus───┬─preuve─────────────────────────────────────────────────┬─table_─┐
+ 1. │ 17:34:38.097000 │ T1033 Reconnaissance             │ env         │ /usr/lib/cargo/bin/coreutils/id                        │ exec   │
+ 2. │ 17:34:38.102000 │ T1033 Reconnaissance             │ ps          │ /usr/bin/ps                                            │ exec   │
+ 3. │ 17:34:40.122000 │ T1105 Telechargement d'outil     │ curl        │ /usr/bin/curl                                          │ exec   │
+ 4. │ 17:34:40.126000 │ T1552.005 Metadonnees cloud      │ curl        │ 169.254.169.254:80                                     │ watch  │
+ 5. │ 17:34:44.151000 │ T1071 Command & Control          │ getent      │ example.org -> 2606:4700:0010:0000:0000:0000:6814:1a88 │ dns    │
+ 6. │ 17:34:44.151000 │ T1071 Command & Control          │ getent      │ example.org -> 2606:4700:0010:0000:0000:0000:ac42:9ded │ dns    │
+ 7. │ 17:34:44.156000 │ T1071 Command & Control          │ curl        │ example.org -> 172.66.157.237                          │ dns    │
+ 8. │ 17:34:44.156000 │ T1071 Command & Control          │ curl        │ example.org -> 104.20.26.136                           │ dns    │
+ 9. │ 17:34:46.221000 │ T1548 Elevation de privileges    │ sudo        │ uid 2002 -> euid 0                                     │ priv   │
+10. │ 17:34:46.225000 │ T1003 Vol d'identifiants         │ unix_chkpwd │ /etc/shadow [r]                                        │ file   │
+11. │ 17:34:48.256000 │ T1003 Vol d'identifiants         │ env         │ /root/.ssh/id_rsa [r]                                  │ file   │
+12. │ 17:34:50.259000 │ T1053 Persistance (cron)         │ bash        │ /etc/cron.d/sys-update [w]                             │ file   │
+13. │ 17:34:50.259000 │ T1098 Persistance (cle SSH)      │ bash        │ /root/.ssh/authorized_keys [w]                         │ file   │
+14. │ 17:34:52.322000 │ T1571 Port non standard (ecoute) │ python3.14  │ tcp 0.0.0.0:4444                                       │ listen │
+15. │ 17:34:58.282000 │ T1611 Evasion (namespace)        │ unshare     │ uid 0 -> euid 0                                        │ priv   │
+    └─────────────────┴──────────────────────────────────┴─────────────┴────────────────────────────────────────────────────────┴────────┘

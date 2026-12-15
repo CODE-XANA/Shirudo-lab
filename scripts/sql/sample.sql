@@ -1,0 +1,1 @@
+SELECT LogAttributes['shirudo.map.name'] AS m, any(r) FROM shirudo.otel_logs ARRAY JOIN JSONExtractArrayRaw(Body, 'records') AS r WHERE EventName = 'shirudo.bpf.map.snapshot' GROUP BY m FORMAT Vertical

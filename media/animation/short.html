@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shirudo vu du noyau, version courte</title>
+<meta name="claude:search" content="Animation explicative de deux minutes et demie sur Shirudo, des shields eBPF signés chargés dans le noyau Linux. Onze scènes animées montrent les appels système, la signature, l'anti-falsification, trois vulnérabilités (Copy Fail, java2shell, PHP2Shell), l'observation d'une intrusion et un angle mort, avec sous-titres. Lecteur vidéo avec chapitres, pause et barre de progression.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0B111C;--ink:#E9EEF3;--soft:#A9B6C6;--line:#243247;--cy:#3CCFDF}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,52px)/1.05 'Space Grotesk',Arial,sans-serif;margin:0 0 10px}
+header p{color:var(--soft);margin:0;max-width:68ch;font-size:17px}
+main{padding-top:0}
+.player{border-radius:14px;overflow:hidden;background:#070B12;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage{display:block;width:100%;height:auto;background:var(--bg)}
+.ctl{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#0F1724;border-top:1px solid var(--line)}
+button{font:600 15px Inter,Arial,sans-serif;color:var(--ink);background:#1B2738;border:1px solid #2F4561;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+#play{min-width:96px;background:var(--cy);color:#06222A;border-color:var(--cy)}
+#scrub{flex:1;accent-color:var(--cy);height:44px}
+#time{font:500 14px 'JetBrains Mono',monospace;color:var(--soft);white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 16px;background:#0F1724}
+.chaps button{font-weight:500;color:var(--soft)}
+.chaps button.on{color:var(--ink);border-color:var(--cy)}
+footer{color:#7D8BA0;font-size:14px}
+/* scène */
+#stage text{font-family:Inter,Arial,sans-serif}
+.box{fill:#121B2A;stroke:#2A3A52;stroke-width:2}
+.dim{opacity:.45}
+.band1{fill:#0F1826}.kband{fill:#0D1A29;stroke:#3CCFDF;stroke-opacity:.35;stroke-width:2}
+.gate{fill:#122233;stroke:#3CCFDF;stroke-opacity:.45;stroke-width:3}
+.gate.on{fill:#0F3A44;stroke-opacity:1}
+.gate.no{fill:#3A1518;stroke:#FF5D5D;stroke-opacity:1}
+.wire{fill:none;stroke:#2F4561;stroke-width:3;stroke-dasharray:8 10}
+.shp{fill:none;stroke:#3CCFDF;stroke-width:4}
+.tok rect{fill:#3CCFDF}.tok text{fill:#06222A;font:600 24px 'JetBrains Mono',monospace;text-anchor:middle}
+.tok.am rect{fill:#F2A93B}.tok.am text{fill:#2A1A04}
+.tok.bad rect{fill:#FF5D5D}.tok.bad text{fill:#2A0608}
+.dot{fill:#F2A93B}
+.pill{fill:#0B111C;stroke-width:2}
+.pill.c{stroke:#3CCFDF}.pill.r{stroke:#FF5D5D;fill:#2A0F12}.pill.a{stroke:#F2A93B}
+[data-pop]{transform-box:fill-box;transform-origin:center}
+#stage .hero{font:700 92px 'Space Grotesk',Arial,sans-serif;fill:#E9EEF3}
+#stage .sub{font:400 42px Inter,Arial,sans-serif;fill:#A9B6C6}
+#stage .h{font:700 58px 'Space Grotesk',Arial,sans-serif;fill:#E9EEF3}
+#stage .nm{font:600 40px 'Space Grotesk',Arial,sans-serif;fill:#E9EEF3}
+#stage .lb{font:600 24px 'JetBrains Mono',monospace;fill:#7D8BA0}
+#stage .sm{font:400 27px Inter,Arial,sans-serif;fill:#A9B6C6}
+#stage .em{font:600 30px Inter,Arial,sans-serif;fill:#E9EEF3}
+#stage .mono{font:500 28px 'JetBrains Mono',monospace;fill:#D5DEE8}
+#stage .big{font:700 110px 'Space Grotesk',Arial,sans-serif;fill:#3CCFDF}
+#stage .cap{font:500 33px Inter,Arial,sans-serif;fill:#F4F7FA;text-anchor:middle}
+#stage .hk{font:500 24px 'JetBrains Mono',monospace;fill:#D5DEE8}
+#stage .mid{text-anchor:middle}#stage .end{text-anchor:end}
+#stage .tc{fill:#3CCFDF}#stage .tr{fill:#FF7A7A}#stage .ta{fill:#F2A93B}
+#stage .hero{font-size:130px}#stage .sub{font-size:38px}#stage .h{font-size:68px}#stage .nm{font-size:44px}
+#stage .lb{font-size:28px}#stage .sm{font-size:32px}#stage .em{font-size:36px}#stage .mono{font-size:32px}
+#stage .cap{font-size:40px}.shr{fill:#3CCFDF}#stage .shrt{font:700 26px 'JetBrains Mono',monospace;fill:#06222A}.shrbox{fill:#0F3A44;stroke:#3CCFDF;stroke-width:4}
+.fade{filter:brightness(.4) saturate(.5)}.term{fill:#05080D;stroke:#2A3A52;stroke-width:2}.termh{fill:#162131}
+#stage .chap{font:600 26px 'JetBrains Mono',monospace;fill:#3CCFDF;letter-spacing:1px}
+#stage .tm{font:500 26px 'JetBrains Mono',monospace;font-variant-ligatures:none}#stage .tw{fill:#D5DEE8}#stage .tmh{font:500 22px 'JetBrains Mono',monospace;fill:#7D8BA0}
+#stage .hero2{font:700 84px 'Space Grotesk',Arial,sans-serif;fill:#E9EEF3}#stage .cap{font-size:38px}#stage .big{font-size:120px}.player{max-width:560px;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Shirudo vu du noyau</h1>
+<p>Comment des programmes eBPF signés bloquent et observent une attaque sur un serveur Linux, en deux minutes et demie. Les scénarios ont été rejoués dans un lab réel, les schémas sont simplifiés : noyau 7.4 bpf-next, TPM 2.0, OpenTelemetry et ClickHouse.</p>
+</header>
+<main class="band">
+<div class="player">
+<svg id="stage" viewBox="0 0 1080 1350" role="img" aria-label="Animation en onze scènes : appels système, signature, anti-falsification, Copy Fail, java2shell, PHP2Shell, observation, techniques MITRE, angle mort, bilan"></svg>
+<div class="ctl">
+<button id="play" type="button">Pause</button>
+<input id="scrub" type="range" min="0" max="75" step="0.01" value="0" aria-label="Position dans l’animation">
+<span id="time">0:00 / 1:13</span>
+</div>
+<div class="chaps" id="chaps"></div>
+</div>
+</main>
+<footer class="band">Données : lab Shirudo (pré-version ef358ff1), décembre 2026. Espace : lecture et pause.</footer>
+<script>
+{
+const B=(x,y,w,h,c='box',a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" class="${c}" ${a}/>`;
+const X=(x,y,t,c,a='')=>`<text x="${x}" y="${y}" class="${c}" ${a}>${t}</text>`;
+const W=(id,d)=>`<path id="${id}" d="${d}" class="wire"/>`;
+const C=(a,b,t)=>X(540,1295,t,'cap',`data-a="${a},${b}"`);
+const H=t=>X(70,150,t,'h','data-a="0"');
+const K=(p,a,b,l,c='tok',stay=0)=>{const w=l.length*15+44;return `<g class="${c}" data-m="${p},${a},${b},${stay}"><rect x="${-w/2}" y="-25" width="${w}" height="50" rx="25"/><text y="9">${l}</text></g>`};
+const D=(p,a,b)=>`<g data-m="${p},${a},${b},0"><circle r="12" class="dot"/></g>`;
+const P=(cx,y,t,c,tc,a)=>{const w=t.length*20+56;return `<g ${a}><rect x="${cx-w/2}" y="${y}" width="${w}" height="52" rx="26" class="pill ${c}"/><text x="${cx}" y="${y+35}" class="mono mid ${tc}">${t}</text></g>`};
+const bands=()=>B(80,160,1760,280,'band1','data-a="0.15"')+X(110,205,'Espace utilisateur','lb','data-a="0.2"')+B(80,470,1760,450,'kband','data-a="0.25"')+X(110,515,'Noyau Linux','lb tc','data-a="0.3"');
+
+/* ===== Helpers propres à la version courte (4:5) ===== */
+const SB=(x,y,t,a='')=>{const w=t.length*16+60;return `<g ${a}><rect x="${x}" y="${y}" width="${w}" height="46" rx="10" class="shr"/><path d="M${x+22} ${y+9} l12 4 v10 c0 8 -6 12 -12 15 c-6 -3 -12 -7 -12 -15 v-10 z" fill="#06222A"/><text x="${x+44}" y="${y+32}" class="shrt">${t}</text></g>`};
+const SBR=(xr,y,t,a='')=>SB(xr-(t.length*16+60),y,t,a);
+/* sous-titre sur 1 ou 2 lignes */
+const CC=(a,b,t1,t2='')=>t2?X(540,1252,t1,'cap',`data-a="${a},${b}"`)+X(540,1306,t2,'cap',`data-a="${a},${b}"`):X(540,1280,t1,'cap',`data-a="${a},${b}"`);
+/* repère de chapitre */
+const CH=(n,t)=>X(70,78,`${n}/8 · ${t}`,'chap','data-a="0"');
+/* terminal : lignes = [[texte,classe couleur,attributs]] */
+const TM=(x,y,w,title,lines,a='')=>{const h=64+lines.length*42;let s=`<g ${a}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" class="term"/><rect x="${x}" y="${y}" width="${w}" height="40" rx="14" class="termh"/><rect x="${x}" y="${y+26}" width="${w}" height="14" class="termh"/>`;
+[0,1,2].forEach(i=>s+=`<circle cx="${x+24+i*22}" cy="${y+20}" r="7" fill="${['#FF5D5D','#F2A93B','#3CCFDF'][i]}" opacity=".7"/>`);
+s+=X(x+w-20,y+29,title,'tmh end');
+lines.forEach(([t,c,at],i)=>s+=X(x+24,y+78+i*42,t,'tm '+(c||'tw'),at||''));return s+'</g>'};
+const S=[];
+
+/* 0. Ouverture */
+{let h=`<path class="shp" data-draw="0.1,1.6" d="M540 190 L680 240 L680 370 C680 455 615 510 540 540 C465 510 400 455 400 370 L400 240 Z"/>`;
+h+=X(540,395,'eBPF','nm mid tc','data-pop="1.4"');
+h+=X(540,690,'J’ai attaqué Shirudo.','hero2 mid','data-a="0.1"')+X(540,760,'en root, dans un lab réel','sub mid','data-a="0.5"');
+h+=X(540,870,'Shirudo · OpenAI × Cisco · open source · pré-version','lb mid','data-a="1"');
+h+=X(540,980,'Ce qui tient. Ce qui coince.','em ta mid','data-a="2"');
+h+=CC(0.2,6,'Un outil de sécurité du noyau Linux,','testé en conditions réelles.');
+S.push({n:'Ouverture',d:6,h})}
+
+/* 1. Fonctionnement */
+{let h=CH(1,'FONCTIONNEMENT')+H('Où agit Shirudo ?');
+h+=B(50,190,980,110,'box','data-a="0.2" data-cls="2.4:fade"')+X(80,230,'Espace utilisateur','lb','data-a="0.2"')+X(80,278,'apache2, curl, java… (inchangés)','em','data-a="0.2"');
+h+=B(30,320,1020,560,'kband','data-a="0.4"')+X(60,362,'Noyau Linux','lb tc','data-a="0.4"');
+h+=W('pw1','M540 300 L540 400')+D('pw1',0.8,1.8);
+h+=B(120,400,840,100,'gate','data-a="0.6" data-cls="1.8:on"')+X(540,442,'hook LSM','em mid','data-a="0.6"')+X(540,482,'point de contrôle avant chaque action','sm mid','data-a="0.6"');
+h+=W('pw2','M540 500 L540 560');
+h+=`<g data-pop="2.4">${B(120,560,840,160,'shrbox')}${SBR(940,538,'Shirudo')}${X(540,630,'shield = programme eBPF','em mid')}${X(540,678,'signé, attaché à ce hook','sm mid')}</g>`;
+h+=W('pw3','M540 720 L540 770');
+h+=X(540,830,'autorise · refuse · enregistre','mono mid','data-a="3.6"');
+[['registre OCI',50,280],['signature ML-DSA-87',380,340],['chargé à chaud',770,260]].forEach(([t,x,w],i)=>h+=B(x,920,w,70,'box',`data-pop="${5.5+0.6*i}"`)+X(x+w/2,966,t,'sm mid',`data-pop="${5.5+0.6*i}"`));
+h+=X(355,966,'→','em mid ta','data-a="6"')+X(745,966,'→','em mid ta','data-a="6.6"');
+h+=X(540,1080,'Ni l’appli ni le noyau ne sont recompilés.','em ta mid','data-a="7.4"');
+h+=CC(0.3,5.5,'Chaque action passe par un point','de contrôle du noyau : le hook LSM.')+CC(5.5,11,'Shirudo y attache des programmes','eBPF signés : les shields.');
+S.push({n:'Fonctionnement',d:11,h})}
+
+/* 2. Anti-altération */
+{let h=CH(2,'ANTI-ALTÉRATION')+H('Root contre Shirudo')+X(1010,200,'sorties réelles du lab','lb end','data-a="0.3"');
+[['copier le binaire de Shirudo','shirudo: image state: Permission denied'],['lire ses objets dans bpffs','cat: /run/shirudo/bpffs/tamper: Permission denied'],['charger un eBPF non signé','bpf(BPF_PROG_LOAD) -> -1 Permission denied'],['charger un shield modifié','signature verification failed: -129']].forEach(([t,o],i)=>{const y=225+i*225,a=0.4+1.5*i;
+h+=B(50,y,980,200,'gate',`data-a="${a}" data-cls="${a+0.8}:no"`)+X(80,y+60,`${i+1}. ${t}`,'em',`data-a="${a}"`)+B(80,y+90,920,80,'term',`data-a="${a}"`)+X(104,y+141,o,'tm tr',`data-pop="${a+0.8}"`)});
+h+=CC(0.3,5,'Root tente de copier, lire','ou remplacer Shirudo.')+CC(5,10,'Refusé : seuls le binaire vérifié','et les eBPF signés passent.');
+S.push({n:'Anti-altération',d:10,h})}
+
+/* 3. Copy Fail */
+{let h=CH(3,'FAILLE NOYAU')+H('CVE-2026-31431')+X(70,205,'« Copy Fail » : faille du noyau (crypto AF_ALG)','sub','data-a="0.2"');
+h+=B(50,240,980,130,'box','data-a="0.3"')+X(80,293,'Le bug : un splice() zéro-copie vers AF_ALG','em','data-a="0.3"')+X(80,343,'peut réécrire le cache d’un fichier protégé.','sm','data-a="0.3"');
+h+=B(240,410,770,80,'box','data-a="0.6"')+X(625,462,'exploit sans privilège','em mid','data-a="0.6"');
+h+=B(240,545,770,90,'gate','data-a="0.7" data-cls="6.5:shrbox;8.7:no"')+X(625,602,'hook LSM socket_sendmsg','mono mid','data-a="0.7"');
+h+=SBR(1010,516,'Shirudo : alg-splice-block','data-pop="6.5"');
+h+=B(240,690,770,80,'box','data-a="0.8"')+X(625,742,'AF_ALG · algif_aead','mono mid','data-a="0.8"');
+h+=W('pc1','M150 450 L150 730')+W('pc2','M150 450 L150 590')+D('pc1',1,3)+D('pc2',7,8.6);
+h+=TM(50,810,470,'sans shield',[['SPLICE_OK','ta']],'data-a="3.2"')+X(285,960,'chemin de la faille ouvert','sm mid','data-a="3.4"');
+h+=TM(560,810,470,'avec shield',[['SPLICE_BLOCKED','tr']],'data-a="8.8"')+X(795,960,'splice refusé, copie OK','sm mid','data-a="9"');
+h+=X(540,1060,'sorties réelles de la sonde CVE-2026-31431 du projet','lb mid','data-a="9.6"');
+h+=CC(0.3,4.5,'Un splice() vers AF_ALG peut','réécrire un fichier protégé.')+CC(4.5,8.5,'Sans shield : la faille est ouverte.')+CC(8.5,14,'Le shield bloque ce seul cas,','sans redémarrage.');
+S.push({n:'Copy Fail',d:14,h})}
+
+/* 4. java2shell */
+{let h=CH(4,'FAILLE JVM')+H('CVE-2026-114938')+X(70,205,'« java2shell » : faille de la JVM','sub','data-a="0.2"');
+h+=B(50,240,980,130,'box','data-a="0.3"')+X(80,293,'Le bug : sur CPU AVX-512, un base64 forgé','em','data-a="0.3"')+X(80,343,'fait écrire Base64.decode0 hors de son tableau.','sm','data-a="0.3"');
+h+=B(50,450,240,120,'box','data-a="0.8"')+X(170,502,'requête','em mid','data-a="0.8"')+X(170,545,'base64 forgé','sm mid','data-a="0.8"');
+h+=B(330,410,700,200,'box','data-a="0.9"')+X(360,445,'JVM','lb','data-a="0.9"');
+h+=`<g data-pop="3.4">${B(360,465,300,120,'gate shrbox',`data-cls="6.1:no"`)}${X(510,518,'agent Java','em mid')}${X(510,560,'signé','sm mid')}${SBR(660,442,'Shirudo')}</g>`;
+h+=B(690,465,310,120,'box','data-a="1"')+X(845,535,'Base64.decode0','mono mid','data-a="1"');
+h+=W('pj','M170 450 L170 392 L510 392 L510 465')+K('pj',4.5,6,'base64','tok am');
+h+=TM(50,650,980,'sortie réelle du lab, avec shield',[['Base64 guard installed on java.util.Base64$Decoder.decode0','tw','data-a="3.6"'],['Base64 guard rejected candidate: length=66, padding=1…','tw','data-a="6.2"'],['badDecoder: refused by the guard','tr','data-pop="6.6"']],'data-a="3.5"');
+h+=X(70,920,'Limite : seules les JVM lancées après','sm ta','data-a="8"')+X(70,965,'le chargement du shield sont protégées.','sm ta','data-a="8"');
+h+=CC(0.3,4.5,'Un base64 forgé fait déborder','le décodeur de la JVM.')+CC(4.5,8,'Un agent Java signé rejette','l’entrée avant décodage.')+CC(8,13,'Le JDK du lab n’était pas vulnérable :','on valide la garde, pas l’exploit.');
+S.push({n:'java2shell',d:13,h})}
+
+/* 5. PHP2Shell */
+{let h=CH(5,'FAILLE WEB')+H('CVE-2026-109618/9')+X(70,205,'« PHP2Shell » : exécution de code PHP','sub','data-a="0.2"');
+h+=B(50,240,980,120,'box','data-a="0.3"')+X(80,292,'apache2 + PHP','nm','data-a="0.3"')+X(80,338,'code PHP d’attaquant (simulé)','sm','data-a="0.3"');
+h+=SBR(1010,226,'Shirudo : app-sandbox','data-pop="4.5"');
+h+=X(1010,412,'sans shield','em ta end','data-a="0.5,4.5"')+X(1010,412,'avec shield','em tc end','data-a="4.5"');
+[['écrire un webshell','inode_create','write shell.php: ok','write shell.php: refused'],['lancer une commande','bprm_check_security','run a command: ran','run a command: did not run'],['sortir sur Internet','socket_connect','connect 1.1.1.1 port 80: ok','connect 1.1.1.1 port 80: errno 13']].forEach(([a,k,o1,o2],i)=>{const y=440+i*185,t=5.2+0.7*i,a0=0.8+0.6*i;
+h+=B(50,y,980,165,'gate',`data-a="${a0}" data-cls="${t}:no"`)+X(80,y+48,a,'em',`data-a="${a0}"`)+X(80,y+88,'hook '+k,'mono tc',`data-a="${a0}"`)+B(80,y+104,920,48,'term',`data-a="${a0}"`)+X(104,y+137,o1,'tm ta',`data-a="${a0+0.3},${t}"`)+X(104,y+137,o2,'tm tr',`data-pop="${t}"`)});
+h+=X(70,1035,'Limites mesurées : shell.PHP (majuscules) passe,','sm ta','data-a="8.5"')+X(70,1080,'les réseaux privés restent joignables,','sm ta','data-a="8.5"')+X(70,1125,'et la faille PHP elle-même reste ouverte.','sm ta','data-a="8.5"');
+h+=CC(0.3,4.5,'L’attaquant (PHP simulé) tente','webshell, shell, sortie réseau.')+CC(4.5,8.5,'Le shield met Apache en sandbox,','sans le redémarrer.')+CC(8.5,12.5,'Une atténuation, pas un correctif.');
+S.push({n:'PHP2Shell',d:12.5,h})}
+
+/* 6. Observation */
+{let h=CH(6,'OBSERVATION')+H('Observer une intrusion')+SB(70,180,'Shirudo : kernel-obs','data-pop="0.3"')+X(466,215,'enregistre, ne bloque pas','sub','data-a="0.5"');
+[['T1033','Reconnaissance','exec'],['T1552.005','Métadonnées cloud','watch'],['T1105','Téléchargement d’outil','exec'],['T1071','Canal DNS','dns'],['T1548','sudo vers root','priv'],['T1003','Lecture de /etc/shadow','file'],['T1053','Persistance cron','file'],['T1098','Clé SSH ajoutée','file'],['T1571','Écoute port 4444','listen'],['T1611','user namespace','priv']].forEach(([c,n,tb],i)=>{const y=250+i*62,a=0.6+0.55*i;
+h+=B(50,y,980,54,'box',`data-a="${a}"`)+X(80,y+38,c,'mono tc',`data-a="${a}"`)+X(300,y+38,n,'em',`data-a="${a}"`)+X(1005,y+36,tb,'lb end',`data-a="${a}"`)});
+h+=X(70,1000,'15 détections','big','data-a="7.5"')+X(70,1058,'10 techniques MITRE ATT&amp;CK, en SQL','em','data-a="8"')+X(70,1112,'délai médian 44 s, max 52 s avant la requête','em ta','data-a="9.5"');
+h+=CC(0.3,5,'kernel-obs enregistre exécutions,','connexions, fichiers et droits.')+CC(5,9.5,'Intrusion de 20 s rejouée :','10 techniques MITRE en SQL.')+CC(9.5,14,'Mais ~44 s de délai :','de l’investigation, pas de l’alerte.');
+S.push({n:'Observation',d:14,h})}
+
+/* 7. Angle mort */
+{let h=CH(7,'ANGLE MORT')+H('Binaires multicall')+X(70,205,'une limite de l’observation','sub','data-a="0.2"');
+['id','uname','cat','ls'].forEach((c,i)=>{const x=50+i*250;h+=B(x,280,230,90,'box',`data-a="${0.3+0.15*i}"`)+X(x+115,338,c,'mono mid',`data-a="${0.3+0.15*i}"`)+W('pm'+i,`M${x+115} 370 C${x+115} 430 540 420 540 480`)+D('pm'+i,1+0.3*i,2.2+0.3*i)});
+h+=B(190,480,700,150,'box','data-a="0.9"')+X(540,545,'coreutils','nm mid','data-a="0.9"')+X(540,595,'un seul fichier, un seul inode','sm mid','data-a="0.9"');
+h+=W('pm4','M540 630 L540 720')+B(190,720,700,220,'gate','data-a="3" data-cls="3.4:on"')+X(220,770,'ce que kernel-obs enregistre','lb','data-a="3"')+X(220,840,'exe = id','mono','data-a="3"')+X(220,905,'exec_count =','mono','data-a="3"')+X(860,905,'1','nm end ta','data-a="3" data-c="1,4,3.6,5.4"');
+h+=X(70,1040,'Conséquence : cat, ls et uname apparaissent','sm ta','data-a="5"')+X(70,1085,'tous sous le nom « id » dans les traces.','sm ta','data-a="5"');
+h+=CC(0.3,4.2,'id, cat, ls et uname : un seul','binaire sur Ubuntu 26.04.')+CC(4.2,8.5,'Même inode : kernel-obs les voit','tous comme « id ».');
+S.push({n:'Angle mort',d:8.5,h})}
+
+/* 8. Bilan */
+{let h=CH(8,'BILAN')+H('Le bilan');
+h+=X(70,240,'Ce qui tient','em tc','data-a="0.2"');
+['Root ne peut pas altérer Shirudo','Failles atténuées à chaud, sans reboot','Une intrusion reconstituée en SQL'].forEach((t,i)=>{const y=265+i*100,a=0.5+0.5*i;h+=B(50,y,980,84,'box',`data-a="${a}"`)+`<rect x="50" y="${y}" width="10" height="84" fill="#3CCFDF" data-a="${a}"/>`+X(90,y+54,t,'em',`data-a="${a}"`)});
+h+=X(70,630,'Ce qui coince','em ta','data-a="2.6"');
+['Sandbox contournable (.PHP, réseau privé)','~44 s de délai : pas d’alerte temps réel','Binaires multicall confondus'].forEach((t,i)=>{const y=655+i*100,a=2.9+0.5*i;h+=B(50,y,980,84,'box',`data-a="${a}"`)+`<rect x="50" y="${y}" width="10" height="84" fill="#F2A93B" data-a="${a}"/>`+X(90,y+54,t,'em',`data-a="${a}"`)});
+h+=CC(0.3,9,'Solide sur le principe,','encore jeune dans le détail.');
+S.push({n:'Bilan',d:9,h})}
+
+/* 9. Prérequis */
+{let h=SB(70,150,'Shirudo','data-pop="0.1"')+X(70,340,'Pré-version','hero','data-a="0.2"')+X(70,410,'prérequis obligatoires :','sub','data-a="0.4"');
+[['noyau Linux bpf-next','7.4 dans ce lab'],['puce TPM 2.0','émulée ici par swtpm'],['image système dm-verity','racine en lecture seule, vérifiée']].forEach(([a,b],i)=>{const y=460+i*130,t=0.8+0.5*i;
+h+=B(50,y,980,110,'box',`data-a="${t}"`)+X(80,y+50,a,'em',`data-a="${t}"`)+X(80,y+90,b,'sm',`data-a="${t}"`)});
+h+=X(70,920,'Pas encore pour un serveur de production.','em ta','data-a="2.6"');
+h+=`<g data-pop="3.4">${B(50,980,980,120,'gate on')}${X(540,1055,'Scripts du lab en commentaire','nm mid')}</g>`;
+h+=CC(0.3,4.5,'Pré-version : noyau, TPM et image imposés.')+CC(4.5,8,'À tester en lab avant la production.');
+S.push({n:'Prérequis',d:8,h})}
+
+const svg=document.getElementById('stage');
+svg.innerHTML=`<rect width="1080" height="1350" fill="#0B111C"/><rect x="0" y="1180" width="1080" height="170" fill="#070B12"/>`+S.map((s,i)=>`<g class="scene" data-i="${i}">${s.h}</g>`).join('')+
+`<text x="1010" y="62" class="lb end">Shirudo en lab</text><rect id="prog" x="0" y="0" width="0" height="6" fill="#3CCFDF"/>`;
+const SP=1,sc=[...svg.querySelectorAll('g.scene')],st=[];let T=0;S.forEach(s=>{st.push(T);T+=s.d*SP});
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-(1-x)**3,io=x=>x<.5?4*x**3:1-((-2*x+2)**3)/2;
+const L=el=>el._L??(el._L=el.getTotalLength());
+for(const el of svg.querySelectorAll('[data-draw]'))el.style.strokeDasharray=L(el);
+const num=s=>s.split(',').map(Number);
+function render(s,lt,d,last){
+s.style.opacity=last?cl(lt/.4):Math.min(cl(lt/.4),cl((d-lt)/.4));
+for(const el of s.querySelectorAll('[data-a]')){const [a,b]=num(el.dataset.a),p=ez(cl((lt-a)/.5));let o=p;if(!isNaN(b))o*=1-cl((lt-b)/.4);el.style.opacity=o;el.style.transform=`translateY(${(1-p)*22}px)`}
+for(const el of s.querySelectorAll('[data-pop]')){const p=cl((lt-+el.dataset.pop)/.4);el.style.opacity=Math.min(1,p*2.5);el.style.transform=`scale(${p<1?0.6+0.4*ez(p)+Math.sin(p*Math.PI)*0.1:1})`}
+for(const el of s.querySelectorAll('[data-draw]')){const [a,b]=num(el.dataset.draw);el.style.strokeDashoffset=L(el)*(1-ez(cl((lt-a)/(b-a))))}
+for(const el of s.querySelectorAll('[data-m]')){const [id,a,b,stay]=el.dataset.m.split(','),A=+a,Bb=+b,pa=document.getElementById(id),p=io(cl((lt-A)/(Bb-A))),pt=pa.getPointAtLength(p*L(pa));
+el.setAttribute('transform',`translate(${pt.x} ${pt.y})`);el.style.opacity=lt<A?0:(+stay?1:1-cl((lt-Bb)/.3))}
+for(const el of s.querySelectorAll('[data-c]')){const [f,t,a,b]=num(el.dataset.c);el.textContent=Math.round(f+(t-f)*ez(cl((lt-a)/(b-a))))}
+for(const el of s.querySelectorAll('[data-cls]'))for(const e of el.dataset.cls.split(';')){const [t,c]=e.split(':'),[t0,t1]=t.split('-').map(Number);el.classList.toggle(c,lt>=t0&&(isNaN(t1)||lt<t1))}}
+const prog=document.getElementById('prog'),scrub=document.getElementById('scrub'),tm=document.getElementById('time'),play=document.getElementById('play'),chaps=document.getElementById('chaps');
+scrub.max=T;
+const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+chaps.innerHTML=S.map((s,i)=>`<button type="button" data-i="${i}">${s.n}</button>`).join('');
+let t=0,on=false,prev=0;
+function seek(x){t=Math.max(0,Math.min(T,x));let k=st.findIndex((v,i)=>t>=v&&t<v+S[i].d*SP);if(k<0)k=S.length-1;
+sc.forEach((s,i)=>{s.style.display=i==k?'':'none'});render(sc[k],(t-st[k])/SP,S[k].d,k==S.length-1);
+prog.setAttribute('width',1080*t/T);scrub.value=t;tm.textContent=`${fmt(t)} / ${fmt(T)}`;
+[...chaps.children].forEach((b,i)=>b.classList.toggle('on',i==k))}
+function loop(now){if(on){t+=(now-prev)/1000;if(t>=T){t=T;setOn(false)}seek(t)}prev=now;requestAnimationFrame(loop)}
+function setOn(v){on=v;if(on&&t>=T)t=0;play.textContent=on?'Pause':(t>=T?'Revoir':'Lecture')}
+play.addEventListener('click',()=>setOn(!on));
+scrub.addEventListener('input',()=>seek(+scrub.value));
+chaps.addEventListener('click',e=>{const b=e.target.closest('button');if(b){seek(st[+b.dataset.i]+0.01)}});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&e.target.tagName!='BUTTON'&&e.target.tagName!='INPUT'){e.preventDefault();setOn(!on)}});
+window.seekTo=x=>{on=false;seek(x)};window.TOTAL=T;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+seek(reduce?5:0);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(!reduce&&!location.hash.includes('rec'))setOn(true);else setOn(false);requestAnimationFrame(n=>{prev=n;loop(n)})});
+}
+</script>
+</body>
+</html>

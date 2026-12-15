@@ -1,0 +1,96 @@
+    ┌─heure───────────┬─tactique───────────┬─table_─┬─processus────────┬─detail────────────────────────────────────────────────────────────────┐
+ 1. │ 17:34:38.090000 │ Privileges         │ priv   │ runuser          │ mmap_exec runuser  uid 0 -> euid 0                                    │
+ 2. │ 17:34:38.092000 │ Privileges         │ priv   │ runuser          │ module_request net-pf-16-proto-9  uid 0 -> euid 0                     │
+ 3. │ 17:34:38.095000 │ Privileges         │ priv   │ runuser          │ module_request net-pf-16-proto-9  uid 2002 -> euid 2002               │
+ 4. │ 17:34:38.096000 │ Privileges         │ priv   │ bash             │ mmap_exec bash  uid 2002 -> euid 2002                                 │
+ 5. │ 17:34:38.096000 │ Execution          │ exec   │ bash             │ /usr/bin/bash  (uid 2002)                                             │
+ 6. │ 17:34:38.097000 │ Privileges         │ priv   │ env              │ mmap_exec id  uid 2002 -> euid 2002                                   │
+ 7. │ 17:34:38.097000 │ Execution          │ exec   │ env              │ /usr/lib/cargo/bin/coreutils/id  (uid 2002)                           │
+ 8. │ 17:34:38.102000 │ Privileges         │ priv   │ ps               │ mmap_exec ps  uid 2002 -> euid 2002                                   │
+ 9. │ 17:34:38.102000 │ Execution          │ exec   │ ps               │ /usr/bin/ps  (uid 2002)                                               │
+10. │ 17:34:38.105000 │ Vol d'identifiants │ file   │ ps               │ /proc/4774/environ  [r]                                               │
+11. │ 17:34:38.105000 │ Vol d'identifiants │ file   │ ps               │ /proc/4779/environ  [r]                                               │
+12. │ 17:34:40.122000 │ Privileges         │ priv   │ curl             │ mmap_exec curl  uid 2002 -> euid 2002                                 │
+13. │ 17:34:40.122000 │ Execution          │ exec   │ curl             │ /usr/bin/curl  (uid 2002)                                             │
+14. │ 17:34:40.126000 │ Reseau             │ net    │ curl             │ tcp -> 169.254.169.254:80  tx 120 o / rx 0 o                          │
+15. │ 17:34:40.126000 │ Decouverte cloud   │ watch  │ curl             │ ADRESSE SURVEILLEE 169.254.169.254:80                                 │
+16. │ 17:34:40.859000 │ Privileges         │ priv   │ systemd-executor │ mmap_exec systemd-executor  uid 0 -> euid 0                           │
+17. │ 17:34:40.878000 │ Execution          │ exec   │ shirudo-runtime  │ /usr/local/bin/shirudo-runtime  (uid 0)                               │
+18. │ 17:34:40.878000 │ Execution          │ exec   │ dash             │ /usr/bin/dash  (uid 0)                                                │
+19. │ 17:34:40.878000 │ Privileges         │ priv   │ shirudo-runtime  │ mmap_exec dash  uid 0 -> euid 0                                       │
+20. │ 17:34:40.878000 │ Privileges         │ priv   │ shirudo          │ mmap_exec shirudo  uid 0 -> euid 0                                    │
+21. │ 17:34:40.879000 │ Execution          │ exec   │ shirudo          │ /run/shirudo/runtime/usr/bin/shirudo  (uid 0)                         │
+22. │ 17:34:44.151000 │ Privileges         │ priv   │ getent           │ mmap_exec getent  uid 2002 -> euid 2002                               │
+23. │ 17:34:44.151000 │ Execution          │ exec   │ getent           │ /usr/bin/getent  (uid 2002)                                           │
+24. │ 17:34:44.151000 │ Reseau             │ net    │ getent           │ udp -> 127.0.0.53:53  tx 68 o / rx 124 o                              │
+25. │ 17:34:44.151000 │ Reseau             │ net    │ ?                │ udp -> 127.0.0.1:59895  tx 0 o / rx 68 o                              │
+26. │ 17:34:44.151000 │ Reseau             │ net    │ ?                │ udp -> 127.0.0.1:59895  tx 124 o / rx 0 o                             │
+27. │ 17:34:44.151000 │ Command & Control  │ dns    │ getent           │ example.org -> 2606:4700:0010:0000:0000:0000:6814:1a88                │
+28. │ 17:34:44.151000 │ Command & Control  │ dns    │ getent           │ example.org -> 2606:4700:0010:0000:0000:0000:ac42:9ded                │
+29. │ 17:34:44.156000 │ Reseau             │ net    │ curl             │ udp -> 127.0.0.53:53  tx 136 o / rx 224 o                             │
+30. │ 17:34:44.156000 │ Reseau             │ net    │ ?                │ udp -> 127.0.0.1:57017  tx 224 o / rx 136 o                           │
+31. │ 17:34:44.156000 │ Command & Control  │ dns    │ curl             │ example.org -> 172.66.157.237                                         │
+32. │ 17:34:44.156000 │ Command & Control  │ dns    │ curl             │ example.org -> 104.20.26.136                                          │
+33. │ 17:34:44.156000 │ Command & Control  │ dns    │ curl             │ example.org -> 2606:4700:0010:0000:0000:0000:ac42:9ded                │
+34. │ 17:34:44.156000 │ Command & Control  │ dns    │ curl             │ example.org -> 2606:4700:0010:0000:0000:0000:6814:1a88                │
+35. │ 17:34:44.156000 │ Reseau             │ net    │ curl             │ tcp -> 2606:4700:0010:0000:0000:0000:ac42:9ded:80  tx 80 o / rx 0 o   │
+36. │ 17:34:44.156000 │ Reseau             │ net    │ curl             │ tcp -> 104.20.26.136:80  tx 295 o / rx 1131 o                         │
+37. │ 17:34:44.612000 │ Privileges         │ priv   │ systemd-executor │ mmap_exec systemd-executor  uid 0 -> euid 0                           │
+38. │ 17:34:44.622000 │ Execution          │ exec   │ shirudo-runtime  │ /usr/local/bin/shirudo-runtime  (uid 0)                               │
+39. │ 17:34:44.622000 │ Execution          │ exec   │ dash             │ /usr/bin/dash  (uid 0)                                                │
+40. │ 17:34:44.622000 │ Privileges         │ priv   │ shirudo-runtime  │ mmap_exec dash  uid 0 -> euid 0                                       │
+41. │ 17:34:44.622000 │ Privileges         │ priv   │ shirudo          │ mmap_exec shirudo  uid 0 -> euid 0                                    │
+42. │ 17:34:44.622000 │ Execution          │ exec   │ shirudo          │ /run/shirudo/runtime/usr/bin/shirudo  (uid 0)                         │
+43. │ 17:34:46.221000 │ Privileges         │ priv   │ sudo             │ mmap_exec sudo  uid 2002 -> euid 0                                    │
+44. │ 17:34:46.221000 │ Privileges         │ priv   │ sudo             │ cred_anomaly sudo  uid 2002 -> euid 0                                 │
+45. │ 17:34:46.221000 │ Execution          │ exec   │ sudo             │ /usr/lib/cargo/bin/sudo  (uid 2002)                                   │
+46. │ 17:34:46.223000 │ Vol d'identifiants │ file   │ sudo             │ /etc/sudoers  [r]                                                     │
+47. │ 17:34:46.223000 │ Vol d'identifiants │ file   │ sudo             │ /etc/sudoers.d/90-cloud-init-users  [r]                               │
+48. │ 17:34:46.223000 │ Vol d'identifiants │ file   │ sudo             │ /etc/sudoers.d/90-webapp-legacy  [r]                                  │
+49. │ 17:34:46.223000 │ Vol d'identifiants │ file   │ sudo             │ /etc/sudoers.d/README  [r]                                            │
+50. │ 17:34:46.224000 │ Privileges         │ priv   │ unix_chkpwd      │ mmap_exec unix_chkpwd  uid 0 -> euid 0                                │
+51. │ 17:34:46.224000 │ Execution          │ exec   │ unix_chkpwd      │ /usr/sbin/unix_chkpwd  (uid 0)                                        │
+52. │ 17:34:46.224000 │ Privileges         │ priv   │ sudo             │ module_request net-pf-16-proto-9  uid 2002 -> euid 0                  │
+53. │ 17:34:46.225000 │ Vol d'identifiants │ file   │ unix_chkpwd      │ /etc/shadow  [r]                                                      │
+54. │ 17:34:46.229000 │ Privileges         │ priv   │ python3.14       │ mmap_exec python3.14  uid 0 -> euid 0                                 │
+55. │ 17:34:46.229000 │ Execution          │ exec   │ python3.14       │ /usr/bin/python3.14  (uid 0)                                          │
+56. │ 17:34:46.236000 │ Execution          │ exec   │ dash             │ /usr/bin/dash  (uid 0)                                                │
+57. │ 17:34:48.254000 │ Vol d'identifiants │ file   │ env              │ /etc/shadow  [r]                                                      │
+58. │ 17:34:48.256000 │ Vol d'identifiants │ file   │ env              │ /root/.ssh/id_rsa  [r]                                                │
+59. │ 17:34:49.261000 │ Reseau             │ net    │ ?                │ icmpv6 -> fe80:0000:0000:0000:0000:0000:0000:0002:0  tx 72 o / rx 0 o │
+60. │ 17:34:49.261000 │ Reseau             │ net    │ ?                │ icmpv6 -> fe80:0000:0000:0000:0000:0000:0000:0002:0  tx 0 o / rx 72 o │
+61. │ 17:34:50.259000 │ Persistance        │ file   │ bash             │ /etc/cron.d/sys-update  [w]                                           │
+62. │ 17:34:50.259000 │ Persistance        │ file   │ bash             │ /root/.ssh/authorized_keys  [w]                                       │
+63. │ 17:34:51.112000 │ Privileges         │ priv   │ systemd-executor │ mmap_exec systemd-executor  uid 0 -> euid 0                           │
+64. │ 17:34:51.122000 │ Privileges         │ priv   │ shirudo-runtime  │ mmap_exec dash  uid 0 -> euid 0                                       │
+65. │ 17:34:51.122000 │ Execution          │ exec   │ shirudo-runtime  │ /usr/local/bin/shirudo-runtime  (uid 0)                               │
+66. │ 17:34:51.122000 │ Execution          │ exec   │ dash             │ /usr/bin/dash  (uid 0)                                                │
+67. │ 17:34:51.122000 │ Privileges         │ priv   │ shirudo          │ mmap_exec shirudo  uid 0 -> euid 0                                    │
+68. │ 17:34:51.122000 │ Execution          │ exec   │ shirudo          │ /run/shirudo/runtime/usr/bin/shirudo  (uid 0)                         │
+69. │ 17:34:52.268000 │ Execution          │ exec   │ python3.14       │ /usr/bin/python3.14  (uid 0)                                          │
+70. │ 17:34:52.305000 │ Reseau             │ net    │ python3.14       │ udp -> 127.0.0.53:53  tx 263 o / rx 389 o                             │
+71. │ 17:34:52.305000 │ Reseau             │ net    │ ?                │ udp -> 127.0.0.1:45126  tx 206 o / rx 134 o                           │
+72. │ 17:34:52.306000 │ Command & Control  │ dns    │ python3.14       │ quickstart -> 10.0.2.15                                               │
+73. │ 17:34:52.306000 │ Command & Control  │ dns    │ python3.14       │ quickstart -> fec0:0000:0000:0000:5054:00ff:fe12:3456                 │
+74. │ 17:34:52.306000 │ Command & Control  │ dns    │ python3.14       │ quickstart -> fe80:0000:0000:0000:5054:00ff:fe12:3456                 │
+75. │ 17:34:52.306000 │ Reseau             │ net    │ ?                │ udp -> 127.0.0.1:33187  tx 183 o / rx 129 o                           │
+76. │ 17:34:52.306000 │ Reseau             │ net    │ ?                │ udp -> 10.0.2.3:53  tx 129 o / rx 193 o                               │
+77. │ 17:34:52.322000 │ Porte derobee      │ listen │ python3.14       │ ECOUTE tcp 0.0.0.0:4444                                               │
+78. │ 17:34:54.270000 │ Privileges         │ priv   │ curl             │ mmap_exec curl  uid 0 -> euid 0                                       │
+79. │ 17:34:54.271000 │ Execution          │ exec   │ curl             │ /usr/bin/curl  (uid 0)                                                │
+80. │ 17:34:54.275000 │ Reseau             │ net    │ curl             │ tcp -> 127.0.0.1:4444  tx 398 o / rx 885 o                            │
+81. │ 17:34:54.275000 │ Reseau             │ net    │ python3.14       │ tcp -> 127.0.0.1:0  tx 60 o / rx 112 o                                │
+82. │ 17:34:54.275000 │ Reseau             │ net    │ ?                │ tcp -> 127.0.0.1:33864  tx 52 o / rx 130 o                            │
+83. │ 17:34:54.275000 │ Reseau             │ net    │ python3.14       │ tcp -> 127.0.0.1:0  tx 773 o / rx 156 o                               │
+84. │ 17:34:56.361000 │ Privileges         │ priv   │ systemd-executor │ mmap_exec systemd-executor  uid 0 -> euid 0                           │
+85. │ 17:34:56.378000 │ Execution          │ exec   │ shirudo-runtime  │ /usr/local/bin/shirudo-runtime  (uid 0)                               │
+86. │ 17:34:56.378000 │ Execution          │ exec   │ dash             │ /usr/bin/dash  (uid 0)                                                │
+87. │ 17:34:56.378000 │ Privileges         │ priv   │ shirudo-runtime  │ mmap_exec dash  uid 0 -> euid 0                                       │
+88. │ 17:34:56.379000 │ Privileges         │ priv   │ shirudo          │ mmap_exec shirudo  uid 0 -> euid 0                                    │
+89. │ 17:34:56.379000 │ Execution          │ exec   │ shirudo          │ /run/shirudo/runtime/usr/bin/shirudo  (uid 0)                         │
+90. │ 17:34:58.282000 │ Privileges         │ priv   │ unshare          │ mmap_exec unshare  uid 0 -> euid 0                                    │
+91. │ 17:34:58.282000 │ Execution          │ exec   │ unshare          │ /usr/bin/unshare  (uid 0)                                             │
+92. │ 17:34:58.282000 │ Evasion            │ priv   │ unshare          │ userns_create  uid 0 -> euid 0                                        │
+93. │ 17:34:58.282000 │ Privileges         │ priv   │ gnutrue          │ mmap_exec gnutrue  uid 0 -> euid 0                                    │
+94. │ 17:34:58.282000 │ Execution          │ exec   │ gnutrue          │ /usr/bin/gnutrue  (uid 0)                                             │
+    └─heure───────────┴─tactique───────────┴─table_─┴─processus────────┴─detail────────────────────────────────────────────────────────────────┘
