@@ -1,8 +1,8 @@
 # Shirudo-lab
 
-<a href="https://github.com/CODE-XANA/Shirudo-lab/raw/main/media/shirudo-court-4x5.mp4"><img src="media/apercu-video.png" width="420" alt="Vidéo : J'ai attaqué Shirudo, en root, dans un lab réel (1 min 46)"></a>
+https://github.com/user-attachments/assets/82b39e47-810d-4842-a5b5-f4f46ef38adc
 
-*Vidéo de 1 min 46 : cliquez sur l'image ([`media/shirudo-court-4x5.mp4`](media/shirudo-court-4x5.mp4)).*
+*Vidéo de 1 min 46 (fichier : [`media/shirudo-court-4x5.mp4`](media/shirudo-court-4x5.mp4)).*
 
 Un lab complet, sur un poste Windows 11, pour **tester Shirudo** : le projet open source de Cisco (Isovalent) et OpenAI qui charge à chaud, dans le noyau Linux, des programmes eBPF **signés** (les *shields*) pour bloquer ou observer une attaque sans redémarrer ni patcher.
 
